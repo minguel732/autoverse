@@ -1,128 +1,501 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AutoVerse | Catálogo de Carros</title>
   <style>
-    :root{--bg:#0b0d12;--surface:#141821;--border:#252c3d;--accent:#ef4444;--text:#f3f4f6;--muted:#9ca3af}
-    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-    body{background:var(--bg);color:var(--text);min-height:100vh}
-    header{text-align:center;padding:32px 20px;background:linear-gradient(180deg,#161b26,var(--bg));border-bottom:1px solid var(--border)}
-    header h1{font-size:34px}header h1 span{color:var(--accent)}header p{color:var(--muted);margin-top:8px}
-    main{max-width:1240px;margin:auto;padding:24px 20px 48px}
-    .controls{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}
-    .search{position:relative;flex:1;max-width:400px}.search input{width:100%;padding:13px 14px 13px 42px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);outline:none}.search input:focus{border-color:var(--accent)}.search span{position:absolute;left:15px;top:12px}
-    .filters{display:flex;flex-wrap:wrap;gap:7px}.filter{border:1px solid var(--border);border-radius:999px;padding:8px 15px;background:var(--surface);color:var(--muted);cursor:pointer;font-weight:700}.filter:hover,.filter.active{background:var(--accent);border-color:var(--accent);color:white}
-    #info{color:var(--muted);font-size:14px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:21px}
-    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#3a445d}.photo{height:175px;position:relative;background:#0f131b}.photo img{width:100%;height:100%;object-fit:cover}.badge{position:absolute;top:10px;left:10px;background:#0b0d12cc;border:1px solid #ffffff26;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:800;text-transform:uppercase}
-    .body{padding:16px}.brand{color:var(--accent);font-size:12px;font-weight:800;text-transform:uppercase}.title{font-size:18px;margin:3px 0 10px}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.price{font-weight:800}.details{border:0;border-radius:8px;background:var(--accent);color:white;padding:9px 12px;font-weight:700;cursor:pointer}.details:hover{background:#dc2626}
-    .empty{grid-column:1/-1;text-align:center;padding:48px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}
-    .overlay{position:fixed;inset:0;background:#05070adc;display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.overlay.open{display:flex}.modal{max-width:680px;width:100%;max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;position:relative}.modal img{width:100%;height:250px;object-fit:cover}.close{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0b0d12cc;color:white;font-size22;cursor:pointer}.modalbody{padding:22px}.modalhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.modalhead h2{font-size24}.desc{color:var(--muted);margin-bottom:16px}.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.spec{padding:10px 12px;border-radius10;border:1px solid var(--border);background:var(--bg)}.spec small{display:block;color:var(--muted);text-transform:uppercase}.buy{width:100%;margin-top:16px;padding12;border:0;border-radius10;background:#16a34a;color:white;font-size16;font-weight800;cursor:pointer}
-    @media(max-width:900px){.controls{flex-direction:column}.search{max-width:none}}
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-hover: #1b212e;
+      --border: #252c3d;
+      --accent: #ef4444;
+      --accent-hover: #dc2626;
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(180deg, #161b26 0%, var(--bg) 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 2rem 1.25rem;
+      text-align: center;
+    }
+
+    header h1 {
+      font-size: 2.1rem;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.4rem;
+    }
+
+    header h1 span {
+      color: var(--accent);
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+    }
+
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    @media (min-width: 900px) {
+      .controls {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 400px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 0.85rem 1rem 0.85rem 2.6rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-box span {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 1rem;
+      pointer-events: none;
+    }
+
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .filter-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 0.55rem 1rem;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .results-info {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 1.35rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: #3a445d;
+    }
+
+    .card-img-wrap {
+      position: relative;
+      height: 175px;
+      background: #0f131b;
+      overflow: hidden;
+    }
+
+    .card-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      position: absolute;
+      top: 0.7rem;
+      left: 0.7rem;
+      background: rgba(11, 13, 18, 0.85);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #fff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      padding: 0.26rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .card-body {
+      padding: 1.1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-brand {
+      font-size: 0.76rem;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .card-title {
+      font-size: 1.12rem;
+      margin: 0.15rem 0 0.55rem;
+    }
+
+    .card-quick-specs {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      padding: 0.55rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 0.9rem;
+    }
+
+    .card-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .price {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .btn-details {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-details:hover {
+      background: var(--accent-hover);
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 10, 0.84);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 1000;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      overflow-y: auto;
+      position: relative;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 0.85rem;
+      right: 0.85rem;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(11, 13, 18, 0.85);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .modal-close:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .modal-img {
+      width: 100%;
+      height: 250px;
+      object-fit: cover;
+      display: block;
+      background: #0f131b;
+    }
+
+    .modal-content {
+      padding: 1.5rem;
+    }
+
+    .modal-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .modal-header h2 {
+      font-size: 1.45rem;
+    }
+
+    .modal-desc {
+      color: var(--text-muted);
+      font-size: 0.93rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.7rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .spec-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+    }
+
+    .spec-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+
+    .spec-value {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-buy {
+      flex: 2;
+      min-width: 180px;
+      padding: 0.85rem;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-buy:hover {
+      background: #15803d;
+    }
+
+    .btn-change-img {
+      flex: 1;
+      min-width: 140px;
+      padding: 0.85rem;
+      background: #252c3d;
+      color: #fff;
+      border: 1px solid #3a445d;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-change-img:hover {
+      background: #334155;
+    }
   </style>
 </head>
 <body>
-  <header><h1>Auto<span>Verse</span></h1><p>Catálogo com 49 carros: GT-R, drift, entrada, corrida, supercarros e luxo.</p></header>
-  <main>
-    <div class="controls">
-      <div class="search"><span>🔍</span><input id="search" placeholder="Buscar por marca, modelo, ano ou categoria..."></div>
-      <div class="filters" id="filters"></div>
-    </div>
-    <div id="info"></div><div class="grid" id="grid"></div>
+
+  <header>
+    <h1>Auto<span>Verse</span></h1>
+    <p>Catálogo completo com 49 carros: linha Nissan GT-R (R32 ao R35), drift, entrada, corrida, supercarros e luxo.</p>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="Buscar por marca, modelo, ano ou categoria..." />
+      </div>
+
+      <div class="filters" id="filterButtons">
+        <button class="filter-btn active" data-category="Todos">Todos</button>
+        <button class="filter-btn" data-category="drift">drift</button>
+        <button class="filter-btn" data-category="entrada">entrada</button>
+        <button class="filter-btn" data-category="corrida">corrida</button>
+        <button class="filter-btn" data-category="GT-R">GT-R</button>
+        <button class="filter-btn" data-category="supercarros">supercarros</button>
+        <button class="filter-btn" data-category="luxo">luxo</button>
+      </div>
+    </section>
+
+    <div class="results-info" id="resultsInfo"></div>
+    <section class="grid" id="carGrid"></section>
   </main>
-  <div class="overlay" id="overlay">
+
+  <div class="modal-overlay" id="carModal">
     <div class="modal">
-      <button class="close" id="close" aria-label="Fechar">×</button>
-      <img id="mimg" alt="">
-      <div class="modalbody">
-        <span class="brand" id="mbrand"></span>
-        <div class="modalhead"><h2 id="mtitle"></h2><strong id="mprice"></strong></div>
-        <p class="desc" id="mdesc"></p><div class="specs" id="mspecs"></div>
-        <button class="buy" id="buy">Quero comprar este carro</button>
+      <button class="modal-close" id="closeModal" aria-label="Fechar">×</button>
+      <img id="modalImg" class="modal-img" src="" alt="" />
+      <div class="modal-content">
+        <span class="card-brand" id="modalBrand"></span>
+        <div class="modal-header">
+          <h2 id="modalTitle"></h2>
+          <span class="price" id="modalPrice"></span>
+        </div>
+        <p class="modal-desc" id="modalDesc"></p>
+        <div class="specs-grid" id="modalSpecs"></div>
+        <div class="modal-actions">
+          <button class="btn-buy" id="buyBtn">Quero comprar este carro</button>
+          <button class="btn-change-img" id="changeImgBtn">📷 Trocar foto</button>
+        </div>
       </div>
     </div>
   </div>
+
   <script>
-    const fallback="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80";
-    const raw=[
-      ["Nissan","Skyline GT-R R32",1994,"GT-R","R$ 320.000","O lendário Godzilla com motor RB26DETT."],
-      ["Nissan","Skyline GT-R R33",1998,"GT-R","R$ 390.000","Mais estável em alta velocidade."],
-      ["Nissan","Skyline GT-R R34",2002,"GT-R","R$ 950.000","Um dos maiores ícones da cultura JDM."],
-      ["Nissan","GT-R R35 NISMO",2024,"GT-R","R$ 1.250.000","Supermáquina japonesa com V6 biturbo."],
-      ["Fiat","Mobi Like",2025,"entrada","R$ 74.990","Compacto urbano econômico."],
-      ["Renault","Kwid Zen",2025,"entrada","R$ 73.640","Carro acessível com boa altura do solo."],
-      ["Chevrolet","Onix 1.0",2025,"entrada","R$ 90.190","Hatch moderno com ótimo conforto urbano."],
-      ["Hyundai","HB20 Sense Plus",2025,"entrada","R$ 89.990","Design atualizado e manutenção simples."],
-      ["Volkswagen","Polo Track",2025,"entrada","R$ 92.990","Robusto, moderno e eficiente."],
-      ["Ferrari","SF90 Stradale",2024,"supercarros","R$ 5.800.000","Superesportivo híbrido de 1.000 cv."],
-      ["Lamborghini","Revuelto",2025,"supercarros","R$ 8.000.000","Híbrido com motor V12 aspirado."],
-      ["McLaren","750S",2025,"supercarros","R$ 4.600.000","Leve, preciso e aerodinâmico."],
-      ["Porsche","911 GT3 RS",2025,"supercarros","R$ 2.850.000","Aerodinâmica ativa e motor Boxer 6."],
-      ["Bugatti","Chiron Super Sport",2023,"supercarros","R$ 28.000.000","Hipercarro com motor W16."],
-      ["Koenigsegg","Jesko",2024,"supercarros","R$ 22.000.000","Engenharia sueca extrema."],
-      ["Pagani","Utopia",2024,"supercarros","R$ 20.000.000","Obra de arte sobre rodas."],
-      ["Aston Martin","Vantage",2025,"supercarros","R$ 2.300.000","Elegância britânica com V8."],
-      ["Audi","R8 V10 Performance",2023,"supercarros","R$ 1.850.000","Supercarro V10 aspirado."],
-      ["Mercedes-AMG","GT 63 Pro",2025,"supercarros","R$ 1.950.000","Coupé musculoso focado em pista."],
-      ["Rolls-Royce","Phantom VIII",2024,"luxo","R$ 7.500.000","Máximo luxo e silêncio absoluto."],
-      ["Bentley","Continental GT Speed",2025,"luxo","R$ 3.400.000","Grand Tourer feito à mão."],
-      ["Mercedes-Maybach","S 680",2024,"luxo","R$ 3.200.000","Sedã presidencial com motor V12."],
-      ["BMW","760i xDrive",2025,"luxo","R$ 1.350.000","Tecnologia e conforto de ponta."],
-      ["Range Rover","SV LWB",2025,"luxo","R$ 1.650.000","SUV mais refinado da categoria."],
-      ["Audi","A8 L",2024,"luxo","R$ 1.100.000","Sedã executivo discreto."],
-      ["Porsche","Panamera Turbo E-Hybrid",2025,"luxo","R$ 1.290.000","Luxo com dinâmica de esportivo."],
-      ["Maserati","Quattroporte Trofeo",2024,"luxo","R$ 1.450.000","Charme italiano e motor V8."],
-      ["Lexus","LS 500h",2024,"luxo","R$ 950.000","Conforto japonês e acabamento artesanal."],
-      ["Cadillac","Escalade ESV",2025,"luxo","R$ 1.400.000","SUV gigante com tecnologia OLED."],
-      ["Nissan","Silvia S15 Spec-R",2000,"drift","R$ 260.000","Lendário carro de drift."],
-      ["Toyota","AE86 Sprinter Trueno",1986,"drift","R$ 190.000","Clássico leve que marcou o drift."],
-      ["Mazda","RX-7 FD3S",1998,"drift","R$ 340.000","Motor rotativo e visual atemporal."],
-      ["Nissan","350Z Drift Spec",2006,"drift","R$ 145.000","V6 potente e fácil de preparar."],
-      ["Toyota","Chaser JZX100",1999,"drift","R$ 220.000","Sedã com motor 1JZ turbo."],
-      ["BMW","E36 328i Drift",1997,"drift","R$ 95.000","Plataforma europeia muito popular."],
-      ["BMW","E46 M3 Drift",2004,"drift","R$ 280.000","Motor girador e chassi rígido."],
-      ["Ford","Mustang RTR Spec 5",2024,"drift","R$ 680.000","Muscle car preparado para drift."],
-      ["Toyota","GR86",2024,"drift","R$ 290.000","Esportivo moderno e leve."],
-      ["Nissan","180SX Type X",1996,"drift","R$ 210.000","Ícone japonês dos anos 90."],
-      ["Porsche","911 GT3 R",2024,"corrida","R$ 3.900.000","Carro de endurance GT3."],
-      ["Ferrari","296 GT3",2024,"corrida","R$ 4.500.000","Motor central V6 para corrida."],
-      ["Mercedes-AMG","GT3 Evo",2024,"corrida","R$ 3.700.000","Confiável e brutal em pista."],
-      ["BMW","M4 GT3",2024,"corrida","R$ 3.800.000","Desenvolvido para campeonatos globais."],
-      ["McLaren","720S GT3 Evo",2024,"corrida","R$ 4.100.000","Monocoque em carbono."],
-      ["Audi","R8 LMS GT3 Evo II",2024,"corrida","R$ 3.600.000","V10 vencedor de corridas de resistência."],
-      ["Lamborghini","Huracán GT3 Evo 2",2024,"corrida","R$ 3.850.000","V10 italiano para circuitos."],
-      ["Chevrolet","Corvette Z06 GT3.R",2024,"corrida","R$ 4.200.000","Corvette de motor central para pista."],
-      ["Aston Martin","Vantage GT3",2024,"corrida","R$ 3.950.000","GT3 britânico com ótimo equilíbrio."],
-      ["Ford","Mustang GT3",2024,"corrida","R$ 4.000.000","Mustang de endurance internacional."]
-    ];
-    const cars=raw.map((x,i)=>({id:i+1,brand:x[0],model:x[1],year:x[2],category:x[3],price:x[4],description:x[5],image:fallback}));
-    let category="Todos";
-    const cats=["Todos","drift","entrada","corrida","GT-R","supercarros","luxo"];
-    document.getElementById("filters").innerHTML=cats.map(c=>`<button class="filter ${c==="Todos"?"active":""}" data-cat="${c}">${c}</button>`).join("");
-    function render(){
-      const term=document.getElementById("search").value.trim().toLowerCase();
-      const list=cars.filter(c=>(category==="Todos"||c.category===category)&&`${c.brand} ${c.model} ${c.year} ${c.category}`.toLowerCase().includes(term));
-      document.getElementById("info").textContent=`Mostrando ${list.length} de ${cars.length} carros`;
-      document.getElementById("grid").innerHTML=list.length?list.map(c=>`
-        <article class="card"><div class="photo"><span class="badge">${c.category}</span><img src="${c.image}" alt="${c.brand} ${c.model}" loading="lazy"></div>
-        <div class="body"><span class="brand">${c.brand} • ${c.year}</span><h3 class="title">${c.model}</h3>
-        <div class="footer"><span class="price">${c.price}</span><button class="details" onclick="openModal(${c.id})">Ficha técnica</button></div></div></article>`).join(""):`<div class="empty">Nenhum carro encontrado.</div>`;
-    }
-    function openModal(id){
-      const c=cars.find(x=>x.id===id);if(!c)return;
-      document.getElementById("mimg").src=c.image;document.getElementById("mbrand").textContent=`${c.brand} • ${c.category} • ${c.year}`;
-      document.getElementById("mtitle").textContent=c.model;document.getElementById("mprice").textContent=c.price;document.getElementById("mdesc").textContent=c.description;
-      document.getElementById("mspecs").innerHTML=`<div class="spec"><small>Categoria</small>${c.category}</div><div class="spec"><small>Ano</small>${c.year}</div>`;
-      document.getElementById("overlay").classList.add("open");
-    }
-    document.getElementById("filters").onclick=e=>{if(!e.target.matches("button"))return;document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");category=e.target.dataset.cat;render()};
-    document.getElementById("search").oninput=render;
-    document.getElementById("close").onclick=()=>document.getElementById("overlay").classList.remove("open");
-    document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")e.target.classList.remove("open")};
-    document.getElementById("buy").onclick=()=>alert("Interesse registrado. Entraremos em contato!");
-    document.onkeydown=e=>{if(e.key==="Escape")document.getElementById("overlay").classList.remove("open")};
-    render();
-  </script>
-</body>
-</html>
+    const fallbackImg = "https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80";
+    const savedImages = JSON.parse(localStorage.getItem("autoverse_images_v3") || "{}");
+
+    const cars = [
+      // ===== 4 GT-Rs (R32, R33, R34, R35) =====
+      { id: 1, brand: "Nissan", model: "Skyline GT-R R32", year: 1994, category: "GT-R", price: "R$ 320.000", image: "https://http2.mlstatic.com/D_NQ_NP_843385-MLB120300790309_102026-O.webp", description: "O lendário Godzilla que dominou o Grupo A com o motor RB26DETT e tração ATTESA E-TS.", specs: { Motor: "2.6 Twin-Turbo I6 (RB26DETT)", Potência: "280 cv", "0 a 100 km/h": "4,7 s", "Velocidade Máxima": "250 km/h", Câmbio: "Manual 5 marchas", Tração: "AWD" } },
+      { id: 2, brand: "Nissan", model: "Skyline GT-R R33", year: 1998, category: "GT-R", price: "R$ 390.000", image: "https://www.gran-turismo.com/common/dist/gt7/carlist/og_images/car489_1_01.jpg", description: "Mais largo e estável em alta velocidade, foi o primeiro carro de produção a baixar de 8 minutos em Nürburgring.", specs: { Motor: "2.6 Twin-Turbo I6 (RB26DETT)", Potência: "280 cv", "0 a 100 km/h": "4,8 s", "Velocidade Máxima": "255 km/h", Câmbio: "Manual 5 marchas", Tração: "AWD" } },
+      { id: 3, brand: "Nissan", model: "Skyline GT-R R34", year: 2002, category: "GT-R", price: "R$ 950.000", image: "https://upload.wikimedia.org/wikipedia/commons/0/06/Nissan_Skyline_GT-R_R34_V_Spec_II.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original", description: "O ícone máximo da cultura JDM, famoso pelo visual agressivo e pelo painel multifuncional digital.", specs: { Motor: "2.6 Twin-Turbo I6 (RB26DETT)", Potência: "280 cv (real ~330 cv)", "0 a 100 km/h": "4,5 s", "Velocidade Máxima": "265 km/h", Câmbio: "Manual 6 marchas Getrag", Tração: "AWD" } },
+      { id: 4, brand: "Nissan", model: "GT-R R35 NISMO", year: 2024, category: "GT-R", price: "R$ 1.250.000", image: "https://upload.wikimedia.org/wikipedia/commons/d/d1/2012_Nissan_GT-R_Egoist.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original", description: "Supermáquina japonesa equipada com o motor V6 biturbo montado à mão (Takumi).", specs: { Motor: "3.8 V6 Twin-Turbo (VR38DETT)", Potência: "600 cv", "0 a 100 km/h": "2,7 s", "Velocidade Máxima": "315 km/h", Câmbio: "Dupla embreagem 6 marchas", Tração: "AWD" } },
+
+      // ===== 5 Carros de entrada =====
+      { id: 5, brand: "Fiat", model: "Mobi Like", year: 2025, category: "entrada", price: "R$ 74.990", image: "https://http2.mlstatic.com/D_Q_NP_2X_617654-MLB113776955933_062026-P-fiat-mobi-10-like-flex-5p.webp", description: "Compacto urbano econômico, ideal para o dia a dia e fácil de estacionar em qualquer vaga.", specs: { Motor: "1.0 Fire Flex", Potência: "74 cv", "0 a 100 km/h": "14,0 s", "Velocidade Máxima": "152 km/h", Câmbio: "Manual 5 marchas", Consumo: "13,5 km/l" } },
+      { id: 6, brand: "Renault", model: "Kwid Zen", year: 2025, category: "entrada", price: "R$ 73.640", image: "https://cdn.motor1.com/images/mgl/g42zp7/s1/renault-kwid-techno-2027.jpg", description: "Um dos carros mais acessíveis e econômicos do Brasil, com boa altura do solo.", specs: { Motor: "1.0 SCe Flex", Potência: "71 cv", "0 a 100 km/h": "14,6 s", "Velocidade Máxima": "156 km/h", Câmbio: "Manual 5 marchas", Consumo: "15,3 km/l" } },
+      { id: 7, brand: "Chevrolet", model: "Onix 1.0", year: 2025, category: "entrada", price: "R$ 90.190", image: "https://upload.wikimedia.org/wikipedia/commons/c/c8/2021_Chevrolet_Onix_Plus_1.2_LT.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original", description: "Hatch moderno com bom espaço interno, 6 airbags de série e ótima revenda.", specs: { Motor: "1.0 Aspirado Flex", Potência: "82 cv", "0 a 100 km/h": "13,3 s", "Velocidade Máxima": "167 km/h", Câmbio: "Manual 6 marchas", Consumo: "13,8 km/l" } },
+      { id: 8, brand: "Hyundai", model: "HB20 Sense Plus", year: 2025, category: "entrada", price: "R$ 89.990", image: "https://upload.wikimedia.org/wikipedia/commons/3/30/2023_Hyundai_HB20_1.0_T-GDi_Platinum_Plus_%28Brazil%29_front_view.png?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original", description: "Design atualizado, direção elétrica leve e manutenção simples para uso urbano.", specs: { Motor: "1.0 Kappa Flex", Potência: "80 cv", "0 a 100 km/h": "14,5 s", "Velocidade Máxima": "161 km/h", Câmbio: "Manual 5 marchas", Consumo: "13,5 km/l" } },
+      { id: 9, brand: "Volkswagen", model: "Polo Track", year: 2025, category: "entrada", price: "R$ 92.990", image: "https://cdn.vw.com.br/assets/volksmais-ps/medias/Polo-Track_Selo-IPI_Zero-8c105206-4d41-45d1-806b-d15031453175.png", description: "Sucessor do Gol com plataforma MQB, ótimo acerto de suspensão e robustez.", specs: { Motor: "1.0 MPI Flex", Potência: "84 cv", "0 a 100 km/h": "13,4 s", "Velocidade Máxima": "169 km/h", Câmbio: "Manual 5 marchas", Consumo: "13,7 km/l" } },
+
+      // ===== 10 Supercarros =====
+      { id: 10, brand: "Ferrari", model: "SF90 Stradale", year: 2024, category: "supercarros", price: "R$ 5.800.000", image: "https://cdn.motor1.com/images/mgl/xqq24z/s1/novitec-ferrari-sf90-stradale-2022.webp", description: "Superesportivo híbrido plug-in da Ferrari com desempenho brutal em reta e curva.", specs: { Motor: "4.0 V8 Biturbo + 3 Elétricos", Potência: "1.000 cv", "0 a 100 km/h": "2,5 s", "Velocidade Máxima": "340 km/h", Câmbio: "DCT 8 marchas", Tração: "AWD" } },
+      { id: 11, brand: "Lamborghini", model: "Revuelto", year: 2025, category: "supercarros", price: "R$ 8.000.000", image: "https://www.lamborghini.com/sites/it-en/files/DAM/lamborghini/0_facelift_2025/model_details/revuelto/gallery1-mobile.jpg", description: "O sucessor híbrido do Aventador mantendo o lendário motor V12 aspirado.", specs: { Motor: "6.5 V12 + 3 Elétricos", Potência: "1.015 cv", "0 a 100 km/h": "2,5 s", "Velocidade Máxima": "350 km/h", Câmbio: "DCT 8 marchas", Tração: "AWD" } },
+      { id: 12, brand: "McLaren", model: "750S", year: 2025, category: "supercarros", price: "R$ 4.600.000", image: "https://cms-assets-production.mclaren.com/6268/mclaren-750s-pure-engagement-desktop.webp", description: "Chassi em fibra de carbono ultraleve com foco total em precisão aerodinâmica.", specs: { Motor: "4.0 V8 Biturbo", Potência: "750 cv", "0 a 100 km/h": "2,8 s", "Velocidade Máxima": "332 km/h", Câmbio: "SSG 7 marchas", Tração: "Traseira" } },
+      { id: 13, brand: "Porsche", model: "911 GT3 RS", year: 2025, category: "supercarros", price: "R$ 2.850.000", image: "https://images.squarespace-cdn.com/content/v1/5e7918a4b1051f6e49dcfdb1/1715979587015-S52VWYTIPW0WP1H90X2Y/500_ftqd.jpg", description: "Aerodinâmica ativa de carro de corrida homologado para andar na rua.", specs: { Motor: "4.0 Boxer 6 Aspirado", Potência: "525 cv", "0 a 100 km/h": "3,2 s", "Velocidade Máxima": "296 km/h", Câmbio: "PDK 7 marchas", Tração: "Traseira" } },
+      { id: 14, brand: "Bugatti", model: "Chiron Super Sport", year: 2023, category: "supercarros", price: "R$ 28.000.000", image: "https://upload.wikimedia.org/wikipedia/commons/1/18/Bugatti_Chiron_1.jpg?utm_source=pt.wikipedia.org&utm_campaign=index&utm_content=original", description: "Hipercarro francês feito para romper barreiras absurdas de velocidade com luxo.", specs: { Motor: "8.0 W16 Quad-Turbo", Potência: "1.600 cv", "0 a 100 km/h": "2,4 s", "Velocidade Máxima": "440 km/h", Câmbio: "DCT 7 marchas", Tração: "AWD" } },
+      { id: 15, brand: "Koenigsegg", model: "Jesko", year: 2024, category: "supercarros", price: "R$ 22.000.000", image: "https://www.topgear.com/sites/default/files/2024/12/TG_DSC0155.jpg", description: "Engenharia sueca extrema com câmbio de 9 marchas sem embreagem tradicional.", specs: { Motor: "5.0 V8 Biturbo", Potência: "1.600 cv (E85)", "0 a 100 km/h": "2,5 s", "Velocidade Máxima": "480+ km/
