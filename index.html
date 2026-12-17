@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoVerse | Catálogo de Carros</title>
+  <style>
+    :root{--bg:#0b0d12;--surface:#141821;--border:#252c3d;--accent:#ef4444;--text:#f3f4f6;--muted:#9ca3af}
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
+    body{background:var(--bg);color:var(--text);min-height:100vh}
+    header{text-align:center;padding:32px 20px;background:linear-gradient(180deg,#161b26,var(--bg));border-bottom:1px solid var(--border)}
+    header h1{font-size:34px}header h1 span{color:var(--accent)}header p{color:var(--muted);margin-top:8px}
+    main{max-width:1240px;margin:auto;padding:24px 20px 48px}
+    .controls{display:flex;justify-content:space-between;gap:16px;margin-bottom:16px}
+    .search{position:relative;flex:1;max-width:400px}.search input{width:100%;padding:13px 14px 13px 42px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);outline:none}.search input:focus{border-color:var(--accent)}.search span{position:absolute;left:15px;top:12px}
+    .filters{display:flex;flex-wrap:wrap;gap:7px}.filter{border:1px solid var(--border);border-radius:999px;padding:8px 15px;background:var(--surface);color:var(--muted);cursor:pointer;font-weight:700}.filter:hover,.filter.active{background:var(--accent);border-color:var(--accent);color:white}
+    #info{color:var(--muted);font-size:14px;margin-bottom:16px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:21px}
+    .card{background:var(--surface);border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:.2s}.card:hover{transform:translateY(-4px);border-color:#3a445d}.photo{height:175px;position:relative;background:#0f131b}.photo img{width:100%;height:100%;object-fit:cover}.badge{position:absolute;top:10px;left:10px;background:#0b0d12cc;border:1px solid #ffffff26;border-radius:6px;padding:5px 9px;font-size:11px;font-weight:800;text-transform:uppercase}
+    .body{padding:16px}.brand{color:var(--accent);font-size:12px;font-weight:800;text-transform:uppercase}.title{font-size:18px;margin:3px 0 10px}.footer{display:flex;justify-content:space-between;align-items:center;margin-top:14px}.price{font-weight:800}.details{border:0;border-radius:8px;background:var(--accent);color:white;padding:9px 12px;font-weight:700;cursor:pointer}.details:hover{background:#dc2626}
+    .empty{grid-column:1/-1;text-align:center;padding:48px;border:1px dashed var(--border);border-radius:14px;color:var(--muted)}
+    .overlay{position:fixed;inset:0;background:#05070adc;display:none;align-items:center;justify-content:center;padding:16px;z-index:100}.overlay.open{display:flex}.modal{max-width:680px;width:100%;max-height:92vh;overflow:auto;background:var(--surface);border:1px solid var(--border);border-radius:16px;position:relative}.modal img{width:100%;height:250px;object-fit:cover}.close{position:absolute;right:14px;top:14px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff33;background:#0b0d12cc;color:white;font-size22;cursor:pointer}.modalbody{padding:22px}.modalhead{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px}.modalhead h2{font-size24}.desc{color:var(--muted);margin-bottom:16px}.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:8px}.spec{padding:10px 12px;border-radius10;border:1px solid var(--border);background:var(--bg)}.spec small{display:block;color:var(--muted);text-transform:uppercase}.buy{width:100%;margin-top:16px;padding12;border:0;border-radius10;background:#16a34a;color:white;font-size16;font-weight800;cursor:pointer}
+    @media(max-width:900px){.controls{flex-direction:column}.search{max-width:none}}
+  </style>
+</head>
+<body>
+  <header><h1>Auto<span>Verse</span></h1><p>Catálogo com 49 carros: GT-R, drift, entrada, corrida, supercarros e luxo.</p></header>
+  <main>
+    <div class="controls">
+      <div class="search"><span>🔍</span><input id="search" placeholder="Buscar por marca, modelo, ano ou categoria..."></div>
+      <div class="filters" id="filters"></div>
+    </div>
+    <div id="info"></div><div class="grid" id="grid"></div>
+  </main>
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <button class="close" id="close" aria-label="Fechar">×</button>
+      <img id="mimg" alt="">
+      <div class="modalbody">
+        <span class="brand" id="mbrand"></span>
+        <div class="modalhead"><h2 id="mtitle"></h2><strong id="mprice"></strong></div>
+        <p class="desc" id="mdesc"></p><div class="specs" id="mspecs"></div>
+        <button class="buy" id="buy">Quero comprar este carro</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    const fallback="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=800&q=80";
+    const raw=[
+      ["Nissan","Skyline GT-R R32",1994,"GT-R","R$ 320.000","O lendário Godzilla com motor RB26DETT."],
+      ["Nissan","Skyline GT-R R33",1998,"GT-R","R$ 390.000","Mais estável em alta velocidade."],
+      ["Nissan","Skyline GT-R R34",2002,"GT-R","R$ 950.000","Um dos maiores ícones da cultura JDM."],
+      ["Nissan","GT-R R35 NISMO",2024,"GT-R","R$ 1.250.000","Supermáquina japonesa com V6 biturbo."],
+      ["Fiat","Mobi Like",2025,"entrada","R$ 74.990","Compacto urbano econômico."],
+      ["Renault","Kwid Zen",2025,"entrada","R$ 73.640","Carro acessível com boa altura do solo."],
+      ["Chevrolet","Onix 1.0",2025,"entrada","R$ 90.190","Hatch moderno com ótimo conforto urbano."],
+      ["Hyundai","HB20 Sense Plus",2025,"entrada","R$ 89.990","Design atualizado e manutenção simples."],
+      ["Volkswagen","Polo Track",2025,"entrada","R$ 92.990","Robusto, moderno e eficiente."],
+      ["Ferrari","SF90 Stradale",2024,"supercarros","R$ 5.800.000","Superesportivo híbrido de 1.000 cv."],
+      ["Lamborghini","Revuelto",2025,"supercarros","R$ 8.000.000","Híbrido com motor V12 aspirado."],
+      ["McLaren","750S",2025,"supercarros","R$ 4.600.000","Leve, preciso e aerodinâmico."],
+      ["Porsche","911 GT3 RS",2025,"supercarros","R$ 2.850.000","Aerodinâmica ativa e motor Boxer 6."],
+      ["Bugatti","Chiron Super Sport",2023,"supercarros","R$ 28.000.000","Hipercarro com motor W16."],
+      ["Koenigsegg","Jesko",2024,"supercarros","R$ 22.000.000","Engenharia sueca extrema."],
+      ["Pagani","Utopia",2024,"supercarros","R$ 20.000.000","Obra de arte sobre rodas."],
+      ["Aston Martin","Vantage",2025,"supercarros","R$ 2.300.000","Elegância britânica com V8."],
+      ["Audi","R8 V10 Performance",2023,"supercarros","R$ 1.850.000","Supercarro V10 aspirado."],
+      ["Mercedes-AMG","GT 63 Pro",2025,"supercarros","R$ 1.950.000","Coupé musculoso focado em pista."],
+      ["Rolls-Royce","Phantom VIII",2024,"luxo","R$ 7.500.000","Máximo luxo e silêncio absoluto."],
+      ["Bentley","Continental GT Speed",2025,"luxo","R$ 3.400.000","Grand Tourer feito à mão."],
+      ["Mercedes-Maybach","S 680",2024,"luxo","R$ 3.200.000","Sedã presidencial com motor V12."],
+      ["BMW","760i xDrive",2025,"luxo","R$ 1.350.000","Tecnologia e conforto de ponta."],
+      ["Range Rover","SV LWB",2025,"luxo","R$ 1.650.000","SUV mais refinado da categoria."],
+      ["Audi","A8 L",2024,"luxo","R$ 1.100.000","Sedã executivo discreto."],
+      ["Porsche","Panamera Turbo E-Hybrid",2025,"luxo","R$ 1.290.000","Luxo com dinâmica de esportivo."],
+      ["Maserati","Quattroporte Trofeo",2024,"luxo","R$ 1.450.000","Charme italiano e motor V8."],
+      ["Lexus","LS 500h",2024,"luxo","R$ 950.000","Conforto japonês e acabamento artesanal."],
+      ["Cadillac","Escalade ESV",2025,"luxo","R$ 1.400.000","SUV gigante com tecnologia OLED."],
+      ["Nissan","Silvia S15 Spec-R",2000,"drift","R$ 260.000","Lendário carro de drift."],
+      ["Toyota","AE86 Sprinter Trueno",1986,"drift","R$ 190.000","Clássico leve que marcou o drift."],
+      ["Mazda","RX-7 FD3S",1998,"drift","R$ 340.000","Motor rotativo e visual atemporal."],
+      ["Nissan","350Z Drift Spec",2006,"drift","R$ 145.000","V6 potente e fácil de preparar."],
+      ["Toyota","Chaser JZX100",1999,"drift","R$ 220.000","Sedã com motor 1JZ turbo."],
+      ["BMW","E36 328i Drift",1997,"drift","R$ 95.000","Plataforma europeia muito popular."],
+      ["BMW","E46 M3 Drift",2004,"drift","R$ 280.000","Motor girador e chassi rígido."],
+      ["Ford","Mustang RTR Spec 5",2024,"drift","R$ 680.000","Muscle car preparado para drift."],
+      ["Toyota","GR86",2024,"drift","R$ 290.000","Esportivo moderno e leve."],
+      ["Nissan","180SX Type X",1996,"drift","R$ 210.000","Ícone japonês dos anos 90."],
+      ["Porsche","911 GT3 R",2024,"corrida","R$ 3.900.000","Carro de endurance GT3."],
+      ["Ferrari","296 GT3",2024,"corrida","R$ 4.500.000","Motor central V6 para corrida."],
+      ["Mercedes-AMG","GT3 Evo",2024,"corrida","R$ 3.700.000","Confiável e brutal em pista."],
+      ["BMW","M4 GT3",2024,"corrida","R$ 3.800.000","Desenvolvido para campeonatos globais."],
+      ["McLaren","720S GT3 Evo",2024,"corrida","R$ 4.100.000","Monocoque em carbono."],
+      ["Audi","R8 LMS GT3 Evo II",2024,"corrida","R$ 3.600.000","V10 vencedor de corridas de resistência."],
+      ["Lamborghini","Huracán GT3 Evo 2",2024,"corrida","R$ 3.850.000","V10 italiano para circuitos."],
+      ["Chevrolet","Corvette Z06 GT3.R",2024,"corrida","R$ 4.200.000","Corvette de motor central para pista."],
+      ["Aston Martin","Vantage GT3",2024,"corrida","R$ 3.950.000","GT3 britânico com ótimo equilíbrio."],
+      ["Ford","Mustang GT3",2024,"corrida","R$ 4.000.000","Mustang de endurance internacional."]
+    ];
+    const cars=raw.map((x,i)=>({id:i+1,brand:x[0],model:x[1],year:x[2],category:x[3],price:x[4],description:x[5],image:fallback}));
+    let category="Todos";
+    const cats=["Todos","drift","entrada","corrida","GT-R","supercarros","luxo"];
+    document.getElementById("filters").innerHTML=cats.map(c=>`<button class="filter ${c==="Todos"?"active":""}" data-cat="${c}">${c}</button>`).join("");
+    function render(){
+      const term=document.getElementById("search").value.trim().toLowerCase();
+      const list=cars.filter(c=>(category==="Todos"||c.category===category)&&`${c.brand} ${c.model} ${c.year} ${c.category}`.toLowerCase().includes(term));
+      document.getElementById("info").textContent=`Mostrando ${list.length} de ${cars.length} carros`;
+      document.getElementById("grid").innerHTML=list.length?list.map(c=>`
+        <article class="card"><div class="photo"><span class="badge">${c.category}</span><img src="${c.image}" alt="${c.brand} ${c.model}" loading="lazy"></div>
+        <div class="body"><span class="brand">${c.brand} • ${c.year}</span><h3 class="title">${c.model}</h3>
+        <div class="footer"><span class="price">${c.price}</span><button class="details" onclick="openModal(${c.id})">Ficha técnica</button></div></div></article>`).join(""):`<div class="empty">Nenhum carro encontrado.</div>`;
+    }
+    function openModal(id){
+      const c=cars.find(x=>x.id===id);if(!c)return;
+      document.getElementById("mimg").src=c.image;document.getElementById("mbrand").textContent=`${c.brand} • ${c.category} • ${c.year}`;
+      document.getElementById("mtitle").textContent=c.model;document.getElementById("mprice").textContent=c.price;document.getElementById("mdesc").textContent=c.description;
+      document.getElementById("mspecs").innerHTML=`<div class="spec"><small>Categoria</small>${c.category}</div><div class="spec"><small>Ano</small>${c.year}</div>`;
+      document.getElementById("overlay").classList.add("open");
+    }
+    document.getElementById("filters").onclick=e=>{if(!e.target.matches("button"))return;document.querySelectorAll(".filter").forEach(b=>b.classList.remove("active"));e.target.classList.add("active");category=e.target.dataset.cat;render()};
+    document.getElementById("search").oninput=render;
+    document.getElementById("close").onclick=()=>document.getElementById("overlay").classList.remove("open");
+    document.getElementById("overlay").onclick=e=>{if(e.target.id==="overlay")e.target.classList.remove("open")};
+    document.getElementById("buy").onclick=()=>alert("Interesse registrado. Entraremos em contato!");
+    document.onkeydown=e=>{if(e.key==="Escape")document.getElementById("overlay").classList.remove("open")};
+    render();
+  </script>
+</body>
+</html>
